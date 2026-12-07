@@ -77,9 +77,10 @@ CUE cannot list a directory, so the vet input is a JSON listing of the
 directory's file names
 (`{"present": true, "files": ["logo.svg", "mark.svg"]}`) generated at vet
 time and never committed, so it cannot drift from the directory it
-describes. `scripts/brand-vet.sh` does both steps (list, then
-`cue vet -d '#Brand' <cue-policy> json: -`, where `json:` forces the stdin
-interpreter, which `-d` requires):
+describes. `scripts/brand-vet.sh` does both steps (list the directory, then
+vet the listing on stdin with `cue vet -d '#Brand' . json: -`, run from
+inside this module; `json:` forces the stdin interpreter, which `-d`
+requires):
 
 ```bash
 # consumer-side, from a repo with this one checked out at ./cue-policy:

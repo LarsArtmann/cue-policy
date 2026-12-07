@@ -40,9 +40,11 @@ fi
 # The -R -s split form is deliberate: it is accepted by both jq and gojq,
 # where `jq -Rn '[inputs]'` is jq-only. `json: -` is stdin with the
 # interpreter forced: with -d, cue insists on non-CUE input, and a bare
-# `-` counts as CUE.
+# `-` counts as CUE. cue runs from inside the module with `.` as the
+# package: given the absolute path instead, it is rejected as a
+# non-canonical import path whenever the checkout sits above the cwd.
 find "$dir" -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort \
 	| jq -R -s 'split("\n")[:-1] | {present: true, files: .}' \
-	| cue vet -d '#Brand' "$policy" json: -
+	| (cd "$policy" && cue vet -d '#Brand' . json: -)
 
 echo "brand: assets/brand conforms to #Brand"
