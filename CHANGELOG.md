@@ -19,6 +19,15 @@ releases are tagged yet; everything below is unreleased.
 
 ### Added
 
+- `#Brand` schema (fleet convention decided 2026-12-07) pinning the
+  `assets/brand/` project-logo layout: `mark.svg` required, every other
+  file from the allowed set (`logo.svg`, `logo-dark.svg`, `logo-light.svg`,
+  `mark.png`), no manifest. File content stays with `overview`'s brand
+  enricher. Ships with `scripts/brand-vet.sh`, the consumer entry point
+  (lists the directory, vets the listing against `#Brand`, exits 0 for a
+  repo without `assets/brand/`: brand level none) and a regression corpus
+  `tests/brand/` with `run.sh` (conformant passes, non-conformant fails
+  naming the file, absent exits 0).
 - `#ReleaseWorkflow` schema pinning the fleet's release.yml invariants:
   tag-or-dispatch triggering, `contents: write` permission floor, a REQUIRED
   concurrency guard, env pin formats, SHA-pinned actions, `ubuntu-latest`

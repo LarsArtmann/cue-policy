@@ -42,11 +42,59 @@ cue vet -c .                      # self-check: the policies unify cleanly
 
 # consumer-side, from a repo with this one checked out at ./cue-policy:
 cue vet -d '#ReleaseWorkflow|#CIWorkflow' ./cue-policy .github/workflows/<wf>.yml
+
+# brand assets are a directory listing, not a data file: use the helper
+# script (see "Brand assets (#Brand)" below)
+./cue-policy/scripts/brand-vet.sh
 ```
 
 The consumer line is the exact CI invocation shape wave 1 ran. cue converts
 the YAML itself — the `on:` key parses as the string `"on"`, so there is no
 YAML 1.1 bool-true mangling to work around.
+
+## Brand assets (`#Brand`)
+
+Fleet convention (decided 2026-12-07): a project that has a logo declares
+its brand assets in one fixed directory, `assets/brand/` at the repo root.
+There is deliberately no manifest file; the layout is self-describing by
+file presence.
+
+| File             | Required | Role                                                           |
+| ---------------- | -------- | -------------------------------------------------------------- |
+| `mark.svg`       | yes      | Square emblem, the one source for dashboard tiles and favicons |
+| `logo.svg`       | no       | Wordmark lockup                                                |
+| `logo-dark.svg`  | no       | Lockup for dark backgrounds                                    |
+| `logo-light.svg` | no       | Lockup for light backgrounds                                   |
+| `mark.png`       | no       | Raster of the mark                                             |
+
+`#Brand` (`brand.cue`) encodes exactly two rules: `mark.svg` must be
+present, and every other file must be from the set above (an unknown file
+such as `banner-final-v2.png` fails vet, naming the file). File content is
+out of scope: the structural SVG checks (square viewBox, parseable XML)
+live in the consumer, `overview`'s brand enricher, not in CUE.
+
+CUE cannot list a directory, so the vet input is a JSON listing of the
+directory's file names
+(`{"present": true, "files": ["logo.svg", "mark.svg"]}`) generated at vet
+time and never committed, so it cannot drift from the directory it
+describes. `scripts/brand-vet.sh` does both steps (list, then
+`cue vet -d '#Brand' <cue-policy> json: -`, where `json:` forces the stdin
+interpreter, which `-d` requires):
+
+```bash
+# consumer-side, from a repo with this one checked out at ./cue-policy:
+./cue-policy/scripts/brand-vet.sh              # vets ./assets/brand
+./cue-policy/scripts/brand-vet.sh <repo-root>  # explicit repo root
+```
+
+A repo WITHOUT `assets/brand/` has not opted in: that is brand level
+"none", a separate reportable state, not a violation. The script prints
+`brand: no assets/brand (level none)` and exits 0 without running cue.
+Only regular files directly inside the directory are listed, so
+subdirectories and symlinks are not vetted.
+
+Regression corpus: `tests/brand/run.sh` (conformant passes, non-conformant
+fails naming the file, absent exits 0).
 
 ## Pin watching
 
