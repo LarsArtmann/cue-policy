@@ -1,6 +1,9 @@
 package policy
 
-import "list"
+import (
+	"list"
+	"strings"
+)
 
 // #brandFileName is the fleet's allowed set of file names in assets/brand/
 // (see #Brand): the required mark, the three optional lockups, and the
@@ -56,9 +59,10 @@ import "list"
 	// from #brandFileName; anything else fails vet naming the file.
 	files!: [...#brandFileName]
 
-	// Invariant 1: the required files missing from the listing. It must
-	// stay empty, so a listing without mark.svg fails vet naming it.
-	_missingRequired: [for f in ["mark.svg"] if !list.Contains(files, f) {f}] & []
+	// Invariant 1: the required names absent from the listing, joined into
+	// one string that must stay empty. A listing without mark.svg fails
+	// vet, and cue's conflict message names the missing file.
+	_missingRequired: strings.Join([for f in ["mark.svg"] if !list.Contains(files, f) {f}], ", ") & ""
 
 	...
 }
