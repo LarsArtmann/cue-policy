@@ -38,7 +38,7 @@ if [ ! -d "$dir" ]; then
 fi
 
 # The -R -s split form is deliberate: it is accepted by both jq and gojq,
-# where `-jq -Rn '[inputs]'` is jq-only.
+# where `jq -Rn '[inputs]'` is jq-only.
 find "$dir" -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort \
 	| jq -R -s 'split("\n")[:-1] | {present: true, files: .}' \
 	| cue vet -d '#Brand' "$policy" -
