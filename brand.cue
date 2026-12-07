@@ -1,5 +1,7 @@
 package policy
 
+import "list"
+
 // #brandFileName is the fleet's allowed set of file names in assets/brand/
 // (see #Brand): the required mark, the three optional lockups, and the
 // optional raster of the mark. The layout is the contract: there is no
