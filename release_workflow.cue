@@ -64,7 +64,7 @@ package policy
 		{
 			"runs-on"!: "ubuntu-latest"
 			steps!: [...{
-				uses?: string & =~"^[^@ ]+@[0-9a-f]{40}( .*)?$"
+				uses?: string & =~"^(\\./[^@ ]*|[^@ ]+@[0-9a-f]{40}( .*)?)$"
 				...
 			}]
 			// Job-level uses would make this a reusable-call job; the
