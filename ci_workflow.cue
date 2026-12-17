@@ -5,14 +5,24 @@ package policy
 // contents permission, exact GOTOOLCHAIN pins wherever a GOTOOLCHAIN env is
 // set (the skew-preflight contract from the 2026-10-05..09 nightly crash
 // streak), the runner allowlist (ubuntu-latest, the pinned ubuntu-24.04
-// x86 lane, plus ubuntu-24.04-arm for arch-specific native jobs), and
-// SHA-pinned actions.
+// x86 lane, ubuntu-24.04-arm for arch-specific native jobs, and
+// macos-latest for the cross-platform repos' hosted macOS lane), and
+// SHA-pinned actions. runs-on may also be the matrix-driven expression
+// form (see #RunnerLabel and the strategy constraint below).
 // Trigger sets vary per workflow (push+PR vs schedule+dispatch, with
 // fleet-legal path filters) and are only shape-checked here. Top-level env
 // beyond GOTOOLCHAIN is fleet-legal and unconstrained. Concurrency is
 // deliberately NOT required for CI workflows — encoding that would be new
 // fleet policy, and policy schemas only encode rules the fleet has already
 // decided.
+
+// #RunnerLabel is the fleet runner allowlist, shared by the literal
+// runs-on spelling and matrix-driven values. macos-latest is the hosted
+// macOS lane the fleet's cross-platform repos already run (decided with
+// monitor365's linux+macos test matrix, 2026-12-17). windows-latest,
+// versioned labels (ubuntu-26.04, macos-15, windows-2025) and self-hosted
+// pools remain OUT until the fleet decides them.
+#RunnerLabel: "ubuntu-latest" | "ubuntu-24.04" | "ubuntu-24.04-arm" | "macos-latest"
 #CIWorkflow: {
 	name!: string
 
@@ -71,8 +81,30 @@ package policy
 			// ubuntu-latest to Ubuntu 26 (go-sse chose it 2026-10-11; many
 			// fleet repos carry the same pin, so excluding it made every
 			// pinned workflow unsatisfiable — go-sse buildflow cue-vet
-			// reddened on 2026-11-21).
-			"runs-on"!: "ubuntu-latest" | "ubuntu-24.04" | "ubuntu-24.04-arm"
+			// reddened on 2026-11-21). "macos-latest" is the hosted macOS
+			// lane cross-platform repos run (monitor365, 2026-12-17).
+			//
+			// Matrix-driven runners are fleet practice (monitor365,
+			// BuildFlow, go-finding, go-linter-sdk, go-github-kit,
+			// template-CLI, …): CUE cannot evaluate GitHub expressions, so
+			// the expression form is admitted ONLY as a scalar
+			// matrix.runner / matrix.os reference, and every matrix
+			// runner/os value must itself be a #RunnerLabel — the
+			// allowlist stays enforced regardless of the YAML spelling.
+			"runs-on"!: #RunnerLabel | =~"^\\$\\{\\{ *matrix\\.(runner|os) *\\}$"
+			strategy?: {
+				matrix?: {
+					runner?: [...#RunnerLabel]
+					os?: [...#RunnerLabel]
+					include?: [...{
+						runner?: #RunnerLabel
+						os?: #RunnerLabel
+						...
+					}]
+					...
+				}
+				...
+			}
 			steps!: [...{
 				uses?: string & =~"^[^@ ]+@[0-9a-f]{40}( .*)?$"
 				...
