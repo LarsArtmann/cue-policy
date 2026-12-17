@@ -1,0 +1,17 @@
+name: Fixture CI (expression over a foreign matrix key)
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        env: [ubuntu-latest]
+    runs-on: ${{ matrix.env }}
+    steps:
+      - run: echo hi

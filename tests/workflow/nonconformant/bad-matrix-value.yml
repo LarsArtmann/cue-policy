@@ -1,0 +1,18 @@
+name: Fixture CI (non-allowlisted matrix runner)
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        include:
+          - runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - run: echo hi
