@@ -8,6 +8,28 @@ releases are tagged yet; everything below is unreleased.
 
 ## [Unreleased]
 
+### Changed
+
+- `#CIWorkflow` now admits matrix-driven runners: `runs-on` may be the
+  scalar expression `${{ matrix.runner }}` / `${{ matrix.os }}`, and every
+  matrix `runner`/`os` value (list or `include` entries) must itself be a
+  `#RunnerLabel` — the allowlist stays enforced regardless of the YAML
+  spelling. Ten+ fleet repos already use the expression form (monitor365,
+  BuildFlow, go-finding, go-linter-sdk, go-github-kit, template-CLI, …),
+  which the fleet's own doctrine treats as fleet-legal reality ("schemas
+  must pass fleet-legal constructs through, never reject them").
+  `macos-latest` joins the allowlist as the hosted macOS lane
+  cross-platform repos run (decided with monitor365's linux+macos test
+  matrix, 2026-12-17; macOS hosted minutes bill at a 10x multiplier, so
+  the label is a deliberate admission, recorded here). `windows-latest`,
+  versioned labels (ubuntu-26.04, macos-15, windows-2025) and self-hosted
+  pools remain out until the fleet decides them. Ships with a regression
+  corpus `tests/workflow/run.sh` (literal / matrix-include /
+  matrix-list pass; non-allowlisted matrix value, expression over a
+  foreign matrix key, and missing permissions fail naming the cause) —
+  the workflow schema previously had no fixtures, which is how this
+  production-incident class shipped unverified.
+
 ### Fixed
 
 - `#CIWorkflow`'s runner allowlist admitted `ubuntu-latest` and
