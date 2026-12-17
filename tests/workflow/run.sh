@@ -27,7 +27,7 @@ vet() {
 }
 
 # 1. Conformant fixtures: exit 0.
-for f in literal.yml matrix-include.yml matrix-list.yml; do
+for f in literal.yml matrix-include.yml matrix-list.yml local-action.yml; do
 	out="$(vet "conformant/$f")" && rc=0 || rc=$?
 	if [ "$rc" -eq 0 ]; then
 		report ok "conformant/$f passes"
@@ -50,5 +50,6 @@ expect_fail() {
 expect_fail bad-matrix-value.yml "windows-latest"
 expect_fail foreign-expression.yml 'matrix.env'
 expect_fail missing-permissions.yml "permissions"
+expect_fail remote-unpinned.yml "actions/checkout@v4"
 
 exit "$failed"
