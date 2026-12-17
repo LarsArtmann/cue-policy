@@ -10,6 +10,17 @@ releases are tagged yet; everything below is unreleased.
 
 ### Changed
 
+- `#CIWorkflow` and `#ReleaseWorkflow` now admit repo-local composite
+  actions in `uses`: the pin bound accepts `./path/to/action` (no `@ref`)
+  beside the existing `owner@<sha40>` form. A local action is versioned
+  with the consumer repo itself, so pinning does not apply; unpinned
+  REMOTE actions (`actions/checkout@v4`) keep failing. BuildFlow's
+  `ci.yml`/`release.yml` (`./.github/actions/configure-private-access`)
+  were the first consumers to need this. Fixtures: conformant
+  `local-action.yml`, nonconformant `remote-unpinned.yml`.
+
+### Fixed
+
 - `#CIWorkflow` now admits matrix-driven runners: `runs-on` may be the
   scalar expression `${{ matrix.runner }}` / `${{ matrix.os }}`, and every
   matrix `runner`/`os` value (list or `include` entries) must itself be a
