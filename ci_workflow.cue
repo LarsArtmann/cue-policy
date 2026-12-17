@@ -91,7 +91,7 @@ package policy
 			// matrix.runner / matrix.os reference, and every matrix
 			// runner/os value must itself be a #RunnerLabel — the
 			// allowlist stays enforced regardless of the YAML spelling.
-			"runs-on"!: #RunnerLabel | =~"^\\$\\{\\{ *matrix\\.(runner|os) *\\}$"
+			"runs-on"!: #RunnerLabel | =~"^\\$\\{\\{ *matrix\\.(runner|os) *\\}\\}$"
 			strategy?: {
 				matrix?: {
 					runner?: [...#RunnerLabel]
